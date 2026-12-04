@@ -4,9 +4,25 @@ name: pr-fuzz
 # regression is caught before merge instead of at the weekly run. The three
 # crates run in parallel; each splits its 600 seconds across its targets with
 # the same runner script and limits as weekly-fuzz.yml.
+#
+# Documentation and workflow-only changes cannot change a fuzz target, so they
+# do not start a run (#111). The negated patterns drop them; YAML is excluded
+# only under .github/workflows/, so a YAML fixture or seed elsewhere still
+# runs. The last two entries keep this workflow and its runner script
+# triggering a run when they change, because a broken runner must fail on its
+# own PR.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!docs/**'
+      - '!.github/workflows/*.yml'
+      - '!.github/workflows/*.yaml'
+      - '!**/LICENSE*'
+      - '.github/workflows/pr-fuzz.yml'
+      - '.github/scripts/run-fuzz.sh'
 
 permissions:
   contents: read
