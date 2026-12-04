@@ -64,13 +64,13 @@ jobs:
             echo "== $name (${per}s)"
             mkdir -p "corpus/$name"
             if [ -d "seeds/$name" ]; then
-              cargo +nightly fuzz run "$name" "corpus/$name" "seeds/$name" -- \
+              cargo +nightly fuzz run --fuzz-dir . "$name" "corpus/$name" "seeds/$name" -- \
                 -max_total_time="$per" \
                 -rss_limit_mb=2048 \
                 -timeout=10 \
                 -max_len=16384
             else
-              cargo +nightly fuzz run "$name" "corpus/$name" -- \
+              cargo +nightly fuzz run --fuzz-dir . "$name" "corpus/$name" -- \
                 -max_total_time="$per" \
                 -rss_limit_mb=2048 \
                 -timeout=10 \
