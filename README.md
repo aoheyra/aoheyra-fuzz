@@ -25,6 +25,10 @@ because the failing PR is the report. Both workflows call
 The script refuses a budget that is not a whole number of seconds or is
 smaller than one second per target, because libFuzzer reads a zero time limit
 as no limit.
+A pull request that only changes Markdown, `docs/`, workflow YAML under
+`.github/workflows/` or `LICENSE*` files at any depth does not start a PR fuzz run; changes
+to `pr-fuzz.yml` or the runner script still do. YAML elsewhere, such as a
+fixture, still runs the fuzzers.
 
 ## Crates
 
