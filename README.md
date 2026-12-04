@@ -40,6 +40,9 @@ repository secret is required.
 2. Add or remove the matching `[[bin]]` entry in that crate's `Cargo.toml`.
 3. Add seeds under `fuzz/<crate>/seeds/<target>/` when a known-good input exists.
 4. Update the table above and the docs issue in `aoheyra/aoheyra-docs`.
-5. Run `cargo +nightly fuzz run <target> -- -runs=10000` locally before opening the PR.
+5. From `fuzz/<crate>/`, run `cargo +nightly fuzz run --fuzz-dir . <target> -- -runs=10000`
+   locally before opening the PR. Each crate is its own fuzz project, so
+   `--fuzz-dir .` is required: without it cargo-fuzz looks for a `fuzz/`
+   subfolder and stops with "could not find a cargo project".
 
 No repository secret is required: the scheduler runs entirely in this repository.
