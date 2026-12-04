@@ -152,7 +152,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aoheyra/aoheyra-docs
-          ref: main
+          ref: master
 
       - name: check local documentation links and workflow syntax
         run: |
