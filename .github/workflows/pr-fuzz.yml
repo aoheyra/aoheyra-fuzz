@@ -1,0 +1,53 @@
+name: pr-fuzz
+
+# Ten minutes of libFuzzer time per fuzz crate on every pull request, so a
+# regression is caught before merge instead of at the weekly run. The three
+# crates run in parallel; each splits its 600 seconds across its targets with
+# the same runner script and limits as weekly-fuzz.yml.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aoheyra/aoheyra-fuzz-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    name: pr fuzz ${{ matrix.crate }}
+    runs-on: ubuntu-latest
+    # 10 minutes of fuzzing plus toolchain install and build.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - crate: ao-mesh-fuzz
+          - crate: ao-network-fuzz
+          - crate: ao-idents-fuzz
+    steps:
+      - name: checkout fuzz repository
+        uses: actions/checkout@v4
+
+      - name: install nightly with sanitizer support
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: llvm-tools-preview, rust-src
+
+      - name: install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+
+      - name: run every target for its share of the 10-minute budget
+        working-directory: fuzz/${{ matrix.crate }}
+        run: bash ../../.github/scripts/run-fuzz.sh 600
+
+      - name: upload crashes
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-fuzz-findings-${{ matrix.crate }}
+          path: fuzz/${{ matrix.crate }}/artifacts/
+          if-no-files-found: ignore

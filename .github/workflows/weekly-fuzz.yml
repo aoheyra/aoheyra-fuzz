@@ -43,40 +43,7 @@ jobs:
       - name: run every target for its share of the 90-minute budget
         id: fuzz_run
         working-directory: fuzz/${{ matrix.crate }}
-        run: |
-          set -euo pipefail
-          total=5400
-          mapfile -t targets < <(find fuzz_targets -maxdepth 1 -name '*.rs' -printf '%f\n' | sed 's/\.rs$//' | sort)
-          n=${#targets[@]}
-          if [ "$n" -eq 0 ]; then
-            echo 'no fuzz targets found' >&2
-            exit 1
-          fi
-          base=$((total / n))
-          remainder=$((total % n))
-          for i in "${!targets[@]}"; do
-            name=${targets[$i]}
-            echo "last_target=$name" >> "$GITHUB_OUTPUT"
-            per=$base
-            if [ "$i" -lt "$remainder" ]; then
-              per=$((per + 1))
-            fi
-            echo "== $name (${per}s)"
-            mkdir -p "corpus/$name"
-            if [ -d "seeds/$name" ]; then
-              cargo +nightly fuzz run --fuzz-dir . "$name" "corpus/$name" "seeds/$name" -- \
-                -max_total_time="$per" \
-                -rss_limit_mb=2048 \
-                -timeout=10 \
-                -max_len=16384
-            else
-              cargo +nightly fuzz run --fuzz-dir . "$name" "corpus/$name" -- \
-                -max_total_time="$per" \
-                -rss_limit_mb=2048 \
-                -timeout=10 \
-                -max_len=16384
-            fi
-          done
+        run: bash ../../.github/scripts/run-fuzz.sh 5400
 
       - name: upload crashes and corpus
         if: failure()

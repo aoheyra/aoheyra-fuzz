@@ -13,6 +13,19 @@ crashes plus new corpus entries as artifacts when a run fails. A separate job
 validates local documentation links and workflow syntax in the `aoheyra`
 repository.
 
+## Pull requests
+
+Every pull request runs `pr-fuzz.yml`: one job per fuzz crate, each splitting
+600 seconds (10 minutes) of libFuzzer time across its targets with the same
+limits as the weekly run (`-rss_limit_mb=2048`, `-timeout=10`,
+`-max_len=16384`, so inputs over 16 KiB are not covered by CI fuzzing). Crashes are
+uploaded as the `pr-fuzz-findings-<crate>` artifact; no triage issue is opened
+because the failing PR is the report. Both workflows call
+`.github/scripts/run-fuzz.sh`, so the budget split cannot drift between them.
+The script refuses a budget that is not a whole number of seconds or is
+smaller than one second per target, because libFuzzer reads a zero time limit
+as no limit.
+
 ## Crates
 
 | Crate | Repository | Targets |
